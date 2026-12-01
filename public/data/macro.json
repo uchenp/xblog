@@ -41,14 +41,14 @@
   "pmi": {
     "name": "制造业 PMI",
     "nameEn": "Manufacturing PMI",
-    "latestValue": 49.3,
-    "previousValue": 50.1,
+    "latestValue": 49.4,
+    "previousValue": 49.3,
     "unit": "",
-    "period": "2026年10月份",
+    "period": "2026年11月份",
     "publishDate": "2026-03-31",
-    "yoy": 0.6,
-    "mom": -0.8,
-    "trend": "down",
+    "yoy": 0.4,
+    "mom": 0.1,
+    "trend": "up",
     "category": "growth"
   },
   "social_financing": {
