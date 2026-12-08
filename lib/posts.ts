@@ -238,9 +238,27 @@ export async function createPost(input: PostInput): Promise<Post> {
   
   const fileContent = serializeFrontmatter(frontmatter) + post.content
   const filePath = safePostPath(slug)
-  await fs.writeFile(filePath, fileContent)
-  
+
+  // 'wx'：文件已存在则失败。generateSlug 是确定性的（且按 50 字符截断），
+  // 标题相同或前缀相同的文章会算出同一个 slug，普通 writeFile 会静默覆盖旧文。
+  try {
+    await fs.writeFile(filePath, fileContent, { encoding: 'utf-8', flag: 'wx' })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'EEXIST') {
+      throw new PostSlugConflictError(slug)
+    }
+    throw error
+  }
+
   return post
+}
+
+// 文章 slug 冲突：创建时目标文件已存在
+export class PostSlugConflictError extends Error {
+  constructor(public readonly slug: string) {
+    super(`Post with slug "${slug}" already exists`)
+    this.name = 'PostSlugConflictError'
+  }
 }
 
 // 更新文章

@@ -1,20 +1,48 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
-export const runtime = 'edge'
+// next/og 在 Node runtime 下同样能生成图片；原来的 runtime='edge' 既会触发
+// "edge runtime disables static generation" 警告，又拿不到 fs 来读本地字体。
+// 路由读取 request.url，天然是动态渲染，无需 force-dynamic（那会强制 no-store，
+// 抵消下面设置的 Cache-Control）。
+export const runtime = 'nodejs'
 
-// 使用本地字体，避免外部网络请求
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+// 从 public/fonts 读取完整的 Noto Sans SC 静态 OTF（8.3 MB，表目录完整）。
+// 旧的 NotoSansSC-Regular.ttf 只是被截断的可变字体：1.95 MB，而表目录要求
+// 17.77 MB，glyf/gvar 等 15 张表越界，satori 解析直接报错，OG 图从来没出过。
+// 读取失败时不永久缓存这个 promise，避免一次故障让后续请求全部 500。
+const FONT_PATH = join(process.cwd(), 'public', 'fonts', 'NotoSansSC-Regular.otf')
 
-// 懒加载字体，避免构建时 fetch 失败
-let fontDataPromise: Promise<ArrayBuffer> | null = null
-function getFontData() {
-  if (!fontDataPromise) {
-    fontDataPromise = fetch(new URL(`${siteUrl}/fonts/NotoSansSC-Regular.ttf`))
-      .then((res) => res.arrayBuffer())
-      .catch(() => new ArrayBuffer(0))
+// 图片内容完全由 query 决定，按完整 URL 缓存是安全的
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800',
+}
+
+let fontPromise: Promise<ArrayBuffer> | null = null
+
+function loadFont(): Promise<ArrayBuffer> {
+  if (!fontPromise) {
+    fontPromise = readFile(FONT_PATH).then((buf) =>
+      buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer,
+    )
+    fontPromise.catch(() => {
+      fontPromise = null
+    })
   }
-  return fontDataPromise
+  return fontPromise
+}
+
+async function ogFontOptions() {
+  return [
+    {
+      name: 'Noto Sans CJK',
+      data: await loadFont(),
+      weight: 400 as const,
+      style: 'normal' as const,
+    },
+  ]
 }
 
 export async function GET(request: NextRequest) {
@@ -114,14 +142,8 @@ export async function GET(request: NextRequest) {
         {
           width: 1200,
           height: 630,
-          fonts: [
-            {
-              name: 'Noto Sans CJK',
-              data: await getFontData(),
-              weight: 400,
-              style: 'normal',
-            },
-          ],
+          fonts: await ogFontOptions(),
+          headers: CACHE_HEADERS,
         }
       )
     }
@@ -226,14 +248,8 @@ export async function GET(request: NextRequest) {
       {
         width: 1200,
         height: 630,
-        fonts: [
-          {
-            name: 'Noto Sans CJK',
-            data: await getFontData(),
-            weight: 400,
-            style: 'normal',
-          },
-        ],
+        fonts: await ogFontOptions(),
+        headers: CACHE_HEADERS,
       }
     )
   } catch (e: any) {

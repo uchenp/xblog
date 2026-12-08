@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getAllPosts, createPost } from "@/lib/posts"
+import { getAllPosts, createPost, PostSlugConflictError } from "@/lib/posts"
 import { z } from "zod"
 import { requireAuth } from "@/lib/auth"
 
@@ -7,10 +7,15 @@ import { requireAuth } from "@/lib/auth"
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get("page") || "1", 10)
-    const limit = parseInt(searchParams.get("limit") || "10", 10)
-    const safePage = Math.max(1, page)
-    const safeLimit = Math.min(Math.max(1, limit), 100) // 限制 1-100
+    // parseInt('abc') 会得到 NaN，Math.max 无法修正，最终 JSON 里分页字段变成 null
+    const parsePositiveInt = (value: string | null, fallback: number, max?: number) => {
+      if (!value) return fallback
+      const parsed = Number(value)
+      if (!Number.isInteger(parsed) || parsed < 1) return fallback
+      return max ? Math.min(parsed, max) : parsed
+    }
+    const safePage = parsePositiveInt(searchParams.get("page"), 1)
+    const safeLimit = parsePositiveInt(searchParams.get("limit"), 10, 100)
 
     const posts = await getAllPosts()
     const publishedPosts = posts.filter(post => post.published)
@@ -64,6 +69,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     })
     return NextResponse.json(post, { status: 201 })
   } catch (error) {
+    if (error instanceof PostSlugConflictError) {
+      return NextResponse.json(
+        { error: "已存在同标题的文章，请修改标题后重试", slug: error.slug },
+        { status: 409 }
+      )
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "验证失败", details: error.errors },

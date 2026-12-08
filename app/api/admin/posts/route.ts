@@ -77,7 +77,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const filePath = safePostPath(slug)
     const fileContent = serializeFrontmatter(frontmatter) + content
     
-    await fs.writeFile(filePath, fileContent, 'utf-8')
+    // 'wx'：slug 由标题确定性生成，普通 writeFile 会静默覆盖同 slug 的旧文章
+    try {
+      await fs.writeFile(filePath, fileContent, { encoding: 'utf-8', flag: 'wx' })
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === 'EEXIST') {
+        return NextResponse.json(
+          { error: 'Article with this title already exists', slug },
+          { status: 409 }
+        )
+      }
+      throw error
+    }
     revalidatePostsCache()
 
     return NextResponse.json({
