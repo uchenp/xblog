@@ -7,17 +7,26 @@ import { DailyQuote } from "@/components/daily-quote"
 import { TagCloud } from "@/components/blog/tag-cloud"
 import { MacroDataCards } from "@/components/macro-data-cards"
 import { EconomicCalendarWidget } from "@/components/economic-calendar-widget"
+import { USMarketFocusWidget } from "@/components/us-market-focus-widget"
 import { HeroBackground } from "@/components/hero-background"
 import { WorldHeatmap } from "@/components/world-heatmap"
 import { MacroSnapshot } from "@/components/macro-snapshot"
 import { getPublishedPosts } from "@/lib/posts"
 import { getMacroJson } from "@/lib/macro-data-server"
+import { buildEconomicCalendar, getCalendarSummary } from "@/lib/economic-calendar"
+import { buildUSMarketEvents, getUSMarketSummary } from "@/lib/us-market-events"
 
 export default async function HomePage() {
   const posts = await getPublishedPosts()
   const recentPosts = posts.slice(0, 5)
   // 服务端读取一次宏观数据，下发给两个组件，避免客户端重复 fetch
   const macroData = await getMacroJson()
+  // 服务端按当前日期推算未来日程，保证 SSR 与客户端渲染一致
+  const now = new Date()
+  const calendarEvents = buildEconomicCalendar(now)
+  const calendarSummary = getCalendarSummary(calendarEvents, now)
+  const usMarketEvents = buildUSMarketEvents(now)
+  const usMarketSummary = getUSMarketSummary(usMarketEvents, now)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -102,7 +111,8 @@ export default async function HomePage() {
         <section className="mx-auto max-w-5xl px-4 pb-10 sm:px-6 sm:pb-14">
           <div className="flex flex-col gap-6">
             <MacroDataCards initialData={macroData} />
-            <EconomicCalendarWidget />
+            <EconomicCalendarWidget events={calendarEvents} summary={calendarSummary} />
+            <USMarketFocusWidget events={usMarketEvents} summary={usMarketSummary} />
             <WorldHeatmap />
           </div>
         </section>

@@ -1,10 +1,12 @@
 // 全球经济数据发布日历
-// 包含中国、美国、欧洲等主要经济体的重要数据发布日程
+// 说明：这里保存的是各指标的"常规发布规律"，具体日程由 buildEconomicCalendar()
+// 按参考日期动态推算。推算结果仅表示"预计发布"，以各国统计机构官方日程为准。
+// 不提供预测数值（forecast/actual），避免编造数据。
 
 export interface EconomicEvent {
   id: string
-  date: string // YYYY-MM-DD
-  time: string // HH:MM 格式，如 "09:30"
+  date: string // YYYY-MM-DD（预计发布日期）
+  time: string // HH:MM，当地时间
   country: 'CN' | 'US' | 'EU' | 'JP' | 'UK'
   countryName: string
   indicator: string
@@ -13,249 +15,207 @@ export interface EconomicEvent {
   importance: 'high' | 'medium' | 'low'
   previous?: string
   forecast?: string
-  actual?: string // 发布后填入
+  actual?: string
   unit: string
+  estimated: boolean // 是否为例行推算的预计发布日期
 }
 
-export const economicCalendar: EconomicEvent[] = [
-  // 中国数据
+type ReleaseDay = number | 'lastDay' | 'firstFriday'
+
+interface EventRule {
+  id: string
+  country: EconomicEvent['country']
+  countryName: string
+  indicator: string
+  indicatorEn: string
+  importance: EconomicEvent['importance']
+  unit: string
+  time: string
+  // 数据所属月 -> 发布月偏移（月度指标通常为次月，即 +1；PMI 当月发布即 0）
+  releaseOffset: number
+  releaseDay: ReleaseDay
+  // 仅在这些数据月发布（用于季度指标，月份为 0-11）
+  dataMonths?: number[]
+  periodLabel: (year: number, month: number) => string
+}
+
+const monthPeriod = (year: number, month: number) => `${year}年${month + 1}月`
+
+const quarterPeriod = (year: number, month: number) => {
+  const quarter = Math.floor(month / 3) + 1
+  return `${year}年Q${quarter}`
+}
+
+const QUARTER_END_MONTHS = [2, 5, 8, 11]
+
+// 常规发布规律：日期取历史常见区间，仅用于推算"预计发布日"
+const EVENT_RULES: EventRule[] = [
+  // 中国
   {
-    id: 'cn-1',
-    date: '2026-04-15',
-    time: '10:00',
-    country: 'CN',
-    countryName: '中国',
-    indicator: '一季度 GDP',
-    indicatorEn: 'Q1 GDP',
-    period: '2026年Q1',
-    importance: 'high',
-    previous: '5.2%',
-    forecast: '5.3%',
-    unit: '%',
+    id: 'cn-gdp', country: 'CN', countryName: '中国',
+    indicator: 'GDP 增速', indicatorEn: 'GDP Growth',
+    importance: 'high', unit: '%', time: '10:00',
+    releaseOffset: 1, releaseDay: 16, dataMonths: QUARTER_END_MONTHS, periodLabel: quarterPeriod,
   },
   {
-    id: 'cn-2',
-    date: '2026-04-15',
-    time: '10:00',
-    country: 'CN',
-    countryName: '中国',
-    indicator: '3月工业增加值',
-    indicatorEn: 'Industrial Production',
-    period: '2026年3月',
-    importance: 'high',
-    previous: '5.8%',
-    forecast: '6.0%',
-    unit: '%',
+    id: 'cn-pmi', country: 'CN', countryName: '中国',
+    indicator: '制造业 PMI', indicatorEn: 'Manufacturing PMI',
+    importance: 'high', unit: '', time: '09:00',
+    releaseOffset: 0, releaseDay: 'lastDay', periodLabel: monthPeriod,
   },
   {
-    id: 'cn-3',
-    date: '2026-04-16',
-    time: '10:00',
-    country: 'CN',
-    countryName: '中国',
-    indicator: '3月固定资产投资',
-    indicatorEn: 'Fixed Asset Investment',
-    period: '2026年3月',
-    importance: 'high',
-    previous: '4.2%',
-    forecast: '4.5%',
-    unit: '%',
+    id: 'cn-cpi', country: 'CN', countryName: '中国',
+    indicator: 'CPI', indicatorEn: 'CPI',
+    importance: 'medium', unit: '%', time: '09:30',
+    releaseOffset: 1, releaseDay: 9, periodLabel: monthPeriod,
   },
   {
-    id: 'cn-4',
-    date: '2026-04-17',
-    time: '10:00',
-    country: 'CN',
-    countryName: '中国',
-    indicator: '3月社会消费品零售',
-    indicatorEn: 'Retail Sales',
-    period: '2026年3月',
-    importance: 'medium',
-    previous: '5.5%',
-    forecast: '5.8%',
-    unit: '%',
+    id: 'cn-ppi', country: 'CN', countryName: '中国',
+    indicator: 'PPI', indicatorEn: 'PPI',
+    importance: 'medium', unit: '%', time: '09:30',
+    releaseOffset: 1, releaseDay: 9, periodLabel: monthPeriod,
   },
   {
-    id: 'cn-5',
-    date: '2026-04-30',
-    time: '09:00',
-    country: 'CN',
-    countryName: '中国',
-    indicator: '4月制造业 PMI',
-    indicatorEn: 'Manufacturing PMI',
-    period: '2026年4月',
-    importance: 'high',
-    previous: '50.5',
-    forecast: '50.6',
-    unit: '',
+    id: 'cn-trade', country: 'CN', countryName: '中国',
+    indicator: '进出口数据', indicatorEn: 'Trade Balance',
+    importance: 'medium', unit: '', time: '10:00',
+    releaseOffset: 1, releaseDay: 7, periodLabel: monthPeriod,
   },
   {
-    id: 'cn-6',
-    date: '2026-05-09',
-    time: '09:30',
-    country: 'CN',
-    countryName: '中国',
-    indicator: '4月 CPI',
-    indicatorEn: 'CPI',
-    period: '2026年4月',
-    importance: 'medium',
-    previous: '0.8%',
-    forecast: '0.9%',
-    unit: '%',
+    id: 'cn-activity', country: 'CN', countryName: '中国',
+    indicator: '工业增加值 / 社零 / 固投', indicatorEn: 'Industrial Production / Retail Sales / FAI',
+    importance: 'high', unit: '%', time: '10:00',
+    releaseOffset: 1, releaseDay: 15, periodLabel: monthPeriod,
   },
   {
-    id: 'cn-7',
-    date: '2026-05-09',
-    time: '09:30',
-    country: 'CN',
-    countryName: '中国',
-    indicator: '4月 PPI',
-    indicatorEn: 'PPI',
-    period: '2026年4月',
-    importance: 'medium',
-    previous: '-2.1%',
-    forecast: '-1.9%',
-    unit: '%',
+    id: 'cn-credit', country: 'CN', countryName: '中国',
+    indicator: '社融 / M2', indicatorEn: 'TSF / M2',
+    importance: 'medium', unit: '', time: '15:00',
+    releaseOffset: 1, releaseDay: 11, periodLabel: monthPeriod,
   },
-  // 美国数据
+  // 美国
   {
-    id: 'us-1',
-    date: '2026-04-15',
-    time: '20:30',
-    country: 'US',
-    countryName: '美国',
-    indicator: '3月 CPI',
-    indicatorEn: 'CPI',
-    period: '2026年3月',
-    importance: 'high',
-    previous: '2.8%',
-    forecast: '2.9%',
-    unit: '%',
+    id: 'us-nfp', country: 'US', countryName: '美国',
+    indicator: '非农就业', indicatorEn: 'Non-Farm Payrolls',
+    importance: 'high', unit: '', time: '20:30',
+    releaseOffset: 1, releaseDay: 'firstFriday', periodLabel: monthPeriod,
   },
   {
-    id: 'us-2',
-    date: '2026-04-16',
-    time: '20:30',
-    country: 'US',
-    countryName: '美国',
-    indicator: '3月零售销售',
-    indicatorEn: 'Retail Sales',
-    period: '2026年3月',
-    importance: 'medium',
-    previous: '0.3%',
-    forecast: '0.4%',
-    unit: '%',
+    id: 'us-cpi', country: 'US', countryName: '美国',
+    indicator: 'CPI', indicatorEn: 'CPI',
+    importance: 'high', unit: '%', time: '20:30',
+    releaseOffset: 1, releaseDay: 12, periodLabel: monthPeriod,
   },
   {
-    id: 'us-3',
-    date: '2026-04-17',
-    time: '20:30',
-    country: 'US',
-    countryName: '美国',
-    indicator: '4月密歇根消费者信心',
-    indicatorEn: 'Michigan Consumer Sentiment',
-    period: '2026年4月',
-    importance: 'medium',
-    previous: '58.5',
-    forecast: '59.0',
-    unit: '',
+    id: 'us-retail', country: 'US', countryName: '美国',
+    indicator: '零售销售', indicatorEn: 'Retail Sales',
+    importance: 'medium', unit: '%', time: '20:30',
+    releaseOffset: 1, releaseDay: 16, periodLabel: monthPeriod,
   },
   {
-    id: 'us-4',
-    date: '2026-04-30',
-    time: '20:30',
-    country: 'US',
-    countryName: '美国',
-    indicator: '一季度 GDP 初值',
-    indicatorEn: 'Q1 GDP Advance',
-    period: '2026年Q1',
-    importance: 'high',
-    previous: '2.3%',
-    forecast: '2.5%',
-    unit: '%',
+    id: 'us-gdp', country: 'US', countryName: '美国',
+    indicator: 'GDP 初值', indicatorEn: 'GDP Advance',
+    importance: 'high', unit: '%', time: '20:30',
+    releaseOffset: 1, releaseDay: 'lastDay', dataMonths: QUARTER_END_MONTHS, periodLabel: quarterPeriod,
+  },
+  // 欧元区
+  {
+    id: 'eu-hicp', country: 'EU', countryName: '欧元区',
+    indicator: '调和 CPI', indicatorEn: 'HICP',
+    importance: 'high', unit: '%', time: '17:00',
+    releaseOffset: 1, releaseDay: 17, periodLabel: monthPeriod,
   },
   {
-    id: 'us-5',
-    date: '2026-05-02',
-    time: '20:30',
-    country: 'US',
-    countryName: '美国',
-    indicator: '4月非农就业',
-    indicatorEn: 'Non-Farm Payrolls',
-    period: '2026年4月',
-    importance: 'high',
-    previous: '+22.8万',
-    forecast: '+20万',
-    unit: '',
+    id: 'eu-gdp', country: 'EU', countryName: '欧元区',
+    indicator: 'GDP', indicatorEn: 'GDP',
+    importance: 'high', unit: '%', time: '17:00',
+    releaseOffset: 1, releaseDay: 30, dataMonths: QUARTER_END_MONTHS, periodLabel: quarterPeriod,
   },
+  // 日本
   {
-    id: 'us-6',
-    date: '2026-05-02',
-    time: '20:30',
-    country: 'US',
-    countryName: '美国',
-    indicator: '4月失业率',
-    indicatorEn: 'Unemployment Rate',
-    period: '2026年4月',
-    importance: 'high',
-    previous: '4.2%',
-    forecast: '4.2%',
-    unit: '%',
-  },
-  // 欧洲数据
-  {
-    id: 'eu-1',
-    date: '2026-04-17',
-    time: '17:00',
-    country: 'EU',
-    countryName: '欧元区',
-    indicator: '3月调和 CPI',
-    indicatorEn: 'HICP',
-    period: '2026年3月',
-    importance: 'high',
-    previous: '2.2%',
-    forecast: '2.3%',
-    unit: '%',
-  },
-  {
-    id: 'eu-2',
-    date: '2026-04-30',
-    time: '17:00',
-    country: 'EU',
-    countryName: '欧元区',
-    indicator: '一季度 GDP',
-    indicatorEn: 'Q1 GDP',
-    period: '2026年Q1',
-    importance: 'high',
-    previous: '0.9%',
-    forecast: '1.0%',
-    unit: '%',
-  },
-  // 日本数据
-  {
-    id: 'jp-1',
-    date: '2026-04-18',
-    time: '07:30',
-    country: 'JP',
-    countryName: '日本',
-    indicator: '3月核心 CPI',
-    indicatorEn: 'Core CPI',
-    period: '2026年3月',
-    importance: 'medium',
-    previous: '3.0%',
-    forecast: '2.9%',
-    unit: '%',
+    id: 'jp-cpi', country: 'JP', countryName: '日本',
+    indicator: '核心 CPI', indicatorEn: 'Core CPI',
+    importance: 'medium', unit: '%', time: '07:30',
+    releaseOffset: 1, releaseDay: 22, periodLabel: monthPeriod,
   },
 ]
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+}
+
+function releaseDateFor(year: number, month: number, day: ReleaseDay): string {
+  let resolvedDay: number
+  if (day === 'lastDay') {
+    resolvedDay = daysInMonth(year, month)
+  } else if (day === 'firstFriday') {
+    const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay()
+    resolvedDay = 1 + ((5 - firstWeekday + 7) % 7)
+  } else {
+    resolvedDay = Math.min(day, daysInMonth(year, month))
+  }
+  return new Date(Date.UTC(year, month, resolvedDay)).toISOString().slice(0, 10)
+}
+
+/**
+ * 按常规发布规律推算未来日程。
+ * @param referenceDate 参考日期（服务端当前时间），保证 SSR 与客户端一致
+ * @param monthsAhead 覆盖未来多少个月，默认 4 个月
+ */
+export function buildEconomicCalendar(referenceDate: Date, monthsAhead = 4): EconomicEvent[] {
+  const today = referenceDate.toISOString().slice(0, 10)
+  const windowEnd = new Date(referenceDate)
+  windowEnd.setUTCMonth(windowEnd.getUTCMonth() + monthsAhead)
+  const endStr = windowEnd.toISOString().slice(0, 10)
+
+  const events: EconomicEvent[] = []
+  // 数据期从参考月的上个月开始，向前覆盖 monthsAhead + 1 个月
+  const start = new Date(Date.UTC(referenceDate.getUTCFullYear(), referenceDate.getUTCMonth() - 1, 1))
+
+  for (let i = 0; i <= monthsAhead + 1; i++) {
+    const dataDate = new Date(start)
+    dataDate.setUTCMonth(start.getUTCMonth() + i)
+    const dataYear = dataDate.getUTCFullYear()
+    const dataMonth = dataDate.getUTCMonth()
+
+    for (const rule of EVENT_RULES) {
+      if (rule.dataMonths && !rule.dataMonths.includes(dataMonth)) continue
+
+      const releaseMonthDate = new Date(Date.UTC(dataYear, dataMonth + rule.releaseOffset, 1))
+      const date = releaseDateFor(
+        releaseMonthDate.getUTCFullYear(),
+        releaseMonthDate.getUTCMonth(),
+        rule.releaseDay,
+      )
+      if (date < today || date > endStr) continue
+
+      events.push({
+        id: `${rule.id}-${dataYear}-${dataMonth}`,
+        date,
+        time: rule.time,
+        country: rule.country,
+        countryName: rule.countryName,
+        indicator: rule.indicator,
+        indicatorEn: rule.indicatorEn,
+        period: rule.periodLabel(dataYear, dataMonth),
+        importance: rule.importance,
+        unit: rule.unit,
+        estimated: true,
+      })
+    }
+  }
+
+  return events.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
+}
 
 // 获取国家标签样式
 export function getCountryStyle(country: EconomicEvent['country']) {
   const styles: Record<EconomicEvent['country'], { bg: string; text: string; flag: string }> = {
     CN: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-800 dark:text-red-300', flag: '🇨🇳' },
     US: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-800 dark:text-blue-300', flag: '🇺🇸' },
-    EU: { bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-800 dark:text-indigo-300', flag: '🇪' },
+    EU: { bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-800 dark:text-indigo-300', flag: '🇪🇺' },
     JP: { bg: 'bg-pink-100 dark:bg-pink-900/30', text: 'text-pink-800 dark:text-pink-300', flag: '🇯🇵' },
-    UK: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-800 dark:text-purple-300', flag: '🇬' },
+    UK: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-800 dark:text-purple-300', flag: '🇬🇧' },
   }
   return styles[country]
 }
@@ -275,35 +235,30 @@ export function getImportanceStyle(importance: EconomicEvent['importance']): str
   return styles[importance]
 }
 
-// 生成动态摘要：显示最近 7 天内最重要的 2-3 项数据
-export function getCalendarSummary(): string {
-  const today = new Date()
-  const todayStr = today.toISOString().split('T')[0]
-  const weekLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000)
-  const weekLaterStr = weekLater.toISOString().split('T')[0]
+// 动态摘要：未来 7 天内最重要的 2-3 项数据
+export function getCalendarSummary(events: EconomicEvent[], referenceDate: Date): string {
+  const todayStr = referenceDate.toISOString().slice(0, 10)
+  const weekLater = new Date(referenceDate)
+  weekLater.setUTCDate(weekLater.getUTCDate() + 7)
+  const weekLaterStr = weekLater.toISOString().slice(0, 10)
 
-  // 筛选未来 7 天内的事件，优先选 high importance
-  const upcoming = economicCalendar
+  const upcoming = events
     .filter((e) => e.date >= todayStr && e.date <= weekLaterStr)
     .sort((a, b) => {
-      // 先按重要程度排序（high 在前），再按日期排序
       const importanceOrder = { high: 0, medium: 1, low: 2 }
       if (importanceOrder[a.importance] !== importanceOrder[b.importance]) {
         return importanceOrder[a.importance] - importanceOrder[b.importance]
       }
       return a.date.localeCompare(b.date) || a.time.localeCompare(b.time)
     })
+    .slice(0, 3)
 
-  // 取前 3 项
-  const top = upcoming.slice(0, 3)
-  if (top.length === 0) return '暂无近期数据'
+  if (upcoming.length === 0) return '暂无近期数据'
 
-  return top
+  return upcoming
     .map((e) => {
-      // 如果有 actual 值就显示 actual，否则显示 indicator 名
-      if (e.actual) return `${e.indicator} ${e.actual}`
-      if (e.forecast) return `${e.indicator} ${e.forecast}`
-      return e.indicator
+      const [, month, day] = e.date.split('-')
+      return `${Number(month)}月${Number(day)}日 ${e.indicator}`
     })
     .join(' · ')
 }

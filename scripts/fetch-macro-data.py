@@ -5,10 +5,13 @@
 覆盖指标：GDP、CPI、PPI、PMI、出口增速、进口增速、M2、社融、固投、LPR
 """
 
+import calendar
 import json
 import math
+import re
 import sys
 import warnings
+from datetime import date
 warnings.filterwarnings('ignore')
 
 try:
@@ -36,6 +39,49 @@ def get_indicator(name, getter):
         return None
 
 
+def publish_date(period, release_month_offset=1, release_day=9, month_end=False):
+    """按数据所属期间推算预计发布日期。
+
+    period 形如 "2026年10月份" / "2025年12月" / "2026-11" / "2026年第1季度" / "2026Q3"。
+    月度数据通常在次月发布，季度数据在季度结束后一个月发布；
+    PMI 例外，在当月最后一天发布（month_end=True）。
+    解析失败时回退到脚本执行日期，避免写入写死的过期日期。
+    """
+    try:
+        text = str(period)
+        year_match = re.search(r'(\d{4})', text)
+        if not year_match:
+            raise ValueError('no year')
+        year = int(year_match.group(1))
+
+        quarter_match = re.search(r'(?:第|Q)\s*(\d)\s*(?:季度)?', text, re.IGNORECASE)
+        month_match = re.search(r'(\d{1,2})\s*月', text)
+        ym_match = re.search(r'^\d{4}[-/](\d{1,2})', text)  # 形如 2026-11
+
+        if quarter_match:
+            # 季度末月：Q1->3, Q2->6, Q3->9, Q4->12
+            data_month = int(quarter_match.group(1)) * 3
+        elif month_match:
+            data_month = int(month_match.group(1))
+        elif ym_match:
+            data_month = int(ym_match.group(1))
+        else:
+            raise ValueError('no month or quarter')
+
+        if not 1 <= data_month <= 12:
+            raise ValueError('month out of range')
+
+        total = year * 12 + (data_month - 1) + release_month_offset
+        pub_year, pub_month_index = divmod(total, 12)
+        pub_month = pub_month_index + 1
+        last_day = calendar.monthrange(pub_year, pub_month)[1]
+        day = last_day if month_end else min(release_day, last_day)
+        return f"{pub_year:04d}-{pub_month:02d}-{day:02d}"
+    except (ValueError, TypeError, AttributeError):
+        today = date.today()
+        return f"{today.year:04d}-{today.month:02d}-{today.day:02d}"
+
+
 def get_cpi():
     df = ak.macro_china_cpi()
     latest, prev = df.iloc[0], df.iloc[1]
@@ -50,7 +96,7 @@ def get_cpi():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["月份"]),
-        "publishDate": "2026-04-10",
+        "publishDate": publish_date(latest["月份"], release_month_offset=1, release_day=9),
         "yoy": round(val - prev_val, 1) if prev_val is not None else None,
         "mom": sf(latest["全国-环比增长"]),
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -72,7 +118,7 @@ def get_ppi():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["月份"]),
-        "publishDate": "2026-04-10",
+        "publishDate": publish_date(latest["月份"], release_month_offset=1, release_day=9),
         "yoy": round(val - prev_val, 1) if prev_val is not None else None,
         "mom": None,
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -94,7 +140,8 @@ def get_pmi():
         "previousValue": prev_val,
         "unit": "",
         "period": str(latest["月份"]),
-        "publishDate": "2026-03-31",
+        # PMI 在当月最后一天发布当月数据，无次月偏移
+        "publishDate": publish_date(latest["月份"], release_month_offset=0, month_end=True),
         "yoy": sf(latest["制造业-同比增长"]),
         "mom": round(val - prev_val, 1) if prev_val is not None else None,
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -116,7 +163,7 @@ def get_gdp():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["季度"]),
-        "publishDate": "2026-04-15",
+        "publishDate": publish_date(latest["季度"], release_month_offset=1, release_day=15),
         "yoy": round(val - prev_val, 1) if prev_val is not None else None,
         "mom": None,
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -138,7 +185,7 @@ def get_exports():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["月份"]),
-        "publishDate": "2026-04-07",
+        "publishDate": publish_date(latest["月份"], release_month_offset=1, release_day=7),
         "yoy": round(val - prev_val, 1) if prev_val is not None else None,
         "mom": sf(latest["当月出口额-环比增长"]),
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -160,7 +207,7 @@ def get_imports():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["月份"]),
-        "publishDate": "2026-04-07",
+        "publishDate": publish_date(latest["月份"], release_month_offset=1, release_day=7),
         "yoy": round(val - prev_val, 1) if prev_val is not None else None,
         "mom": sf(latest["当月进口额-环比增长"]),
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -182,7 +229,7 @@ def get_m2():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["月份"]),
-        "publishDate": "2026-04-11",
+        "publishDate": publish_date(latest["月份"], release_month_offset=1, release_day=11),
         "yoy": round(val - prev_val, 1) if prev_val is not None else None,
         "mom": sf(latest["货币和准货币(M2)-环比增长"]),
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -206,7 +253,7 @@ def get_social_financing():
         "previousValue": round(prev_cum / 10000, 1) if prev_cum is not None else None,
         "unit": "万亿",
         "period": str(latest["月份"]),
-        "publishDate": "2026-04-11",
+        "publishDate": publish_date(latest["月份"], release_month_offset=1, release_day=11),
         "yoy": yoy,
         "mom": mom,
         "trend": "up" if (yoy is not None and yoy > 0) else "down",
@@ -228,7 +275,7 @@ def get_fixed_asset_investment():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["月份"]),
-        "publishDate": "2026-04-16",
+        "publishDate": publish_date(latest["月份"], release_month_offset=1, release_day=15),
         "yoy": round(val - prev_val, 1) if prev_val is not None else None,
         "mom": None,
         "trend": "up" if (prev_val is not None and val > prev_val) else "down",
@@ -253,7 +300,8 @@ def get_lpr():
         "previousValue": prev_val,
         "unit": "%",
         "period": str(latest["TRADE_DATE"])[:7],
-        "publishDate": "2026-04-20",
+        # LPR 每月 20 日公布，TRADE_DATE 即当月
+        "publishDate": publish_date(latest["TRADE_DATE"], release_month_offset=0, release_day=20),
         "yoy": None,
         "mom": round(val - prev_val, 1) if prev_val is not None else None,
         "trend": "up" if (prev_val is not None and val > prev_val) else ("down" if (prev_val is not None and val < prev_val) else "stable"),

@@ -4,20 +4,19 @@ import { useState, useMemo } from 'react'
 import { Calendar, Clock, ChevronDown, ChevronUp } from 'lucide-react'
 import { CollapsibleSection } from '@/components/collapsible-section'
 import {
-  economicCalendar,
   getCountryStyle,
   getImportanceLabel,
   getImportanceStyle,
-  getCalendarSummary,
   type EconomicEvent,
 } from '@/lib/economic-calendar'
 
 function formatDisplayDate(dateStr: string): string {
-  const date = new Date(dateStr)
+  // dateStr 为 YYYY-MM-DD，用 UTC 解析避免本地时区导致日期偏移一天
+  const date = new Date(`${dateStr}T00:00:00Z`)
   const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  const weekday = weekdays[date.getDay()]
+  const month = date.getUTCMonth() + 1
+  const day = date.getUTCDate()
+  const weekday = weekdays[date.getUTCDay()]
   return `${month}月${day}日 ${weekday}`
 }
 
@@ -39,6 +38,9 @@ function EventRow({ event }: { event: EconomicEvent }) {
               <Clock className="h-3 w-3" />
               {event.time}
             </p>
+            {event.estimated && (
+              <p className="text-[10px] text-amber-600 dark:text-amber-400">预计</p>
+            )}
           </div>
         </div>
 
@@ -94,23 +96,28 @@ function EventRow({ event }: { event: EconomicEvent }) {
   )
 }
 
-export function EconomicCalendarWidget() {
+interface EconomicCalendarWidgetProps {
+  events: EconomicEvent[]
+  summary: string
+}
+
+export function EconomicCalendarWidget({ events, summary }: EconomicCalendarWidgetProps) {
   const [selectedCountry, setSelectedCountry] = useState<string>('all')
 
   const countries = useMemo(() => {
     const seen = new Set<string>()
-    return economicCalendar.filter((e) => {
+    return events.filter((e) => {
       if (seen.has(e.country)) return false
       seen.add(e.country)
       return true
     })
-  }, [])
+  }, [events])
 
   const filteredEvents = useMemo(() => {
-    return economicCalendar
+    return events
       .filter((e) => selectedCountry === 'all' || e.country === selectedCountry)
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
-  }, [selectedCountry])
+  }, [events, selectedCountry])
 
   const groupedEvents = useMemo(() => {
     const groups: Record<string, EconomicEvent[]> = {}
@@ -120,8 +127,6 @@ export function EconomicCalendarWidget() {
     })
     return groups
   }, [filteredEvents])
-
-  const summary = getCalendarSummary()
 
   return (
     <CollapsibleSection title="宏观日历" summary={summary}>
@@ -182,7 +187,7 @@ export function EconomicCalendarWidget() {
       <div className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
         <span className="shrink-0 mt-0.5">💡</span>
         <p>
-          点击事件可展开查看前值、预期值和公布值。数据来源于各国统计局和央行公开信息，仅供参考。
+          发布日期按各指标常规发布规律推算，标记「预计」，实际时间以各国统计局及央行官方日程为准；具体数值公布后更新。
         </p>
       </div>
     </CollapsibleSection>
