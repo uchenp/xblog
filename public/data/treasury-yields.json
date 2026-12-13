@@ -1,0 +1,982 @@
+{
+  "meta": {
+    "source": "FRED · DGS2 / DGS10（美国财政部）",
+    "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+    "csvUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10",
+    "updatedAt": "2026-12-10",
+    "years": 10,
+    "count": 121,
+    "unitYield": "%",
+    "unitSpread": "bp"
+  },
+  "series": [
+    {
+      "month": "2016-12",
+      "y2": 1.2,
+      "y10": 2.49,
+      "spread": 129,
+      "spreadPos": 129,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-01",
+      "y2": 1.21,
+      "y10": 2.43,
+      "spread": 122,
+      "spreadPos": 122,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-02",
+      "y2": 1.2,
+      "y10": 2.42,
+      "spread": 122,
+      "spreadPos": 122,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-03",
+      "y2": 1.31,
+      "y10": 2.48,
+      "spread": 117,
+      "spreadPos": 117,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-04",
+      "y2": 1.24,
+      "y10": 2.3,
+      "spread": 106,
+      "spreadPos": 106,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-05",
+      "y2": 1.3,
+      "y10": 2.3,
+      "spread": 100,
+      "spreadPos": 100,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-06",
+      "y2": 1.34,
+      "y10": 2.19,
+      "spread": 85,
+      "spreadPos": 85,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-07",
+      "y2": 1.37,
+      "y10": 2.32,
+      "spread": 95,
+      "spreadPos": 95,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-08",
+      "y2": 1.34,
+      "y10": 2.21,
+      "spread": 87,
+      "spreadPos": 87,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-09",
+      "y2": 1.38,
+      "y10": 2.2,
+      "spread": 82,
+      "spreadPos": 82,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-10",
+      "y2": 1.55,
+      "y10": 2.36,
+      "spread": 81,
+      "spreadPos": 81,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-11",
+      "y2": 1.7,
+      "y10": 2.35,
+      "spread": 65,
+      "spreadPos": 65,
+      "spreadNeg": null
+    },
+    {
+      "month": "2017-12",
+      "y2": 1.84,
+      "y10": 2.4,
+      "spread": 56,
+      "spreadPos": 56,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-01",
+      "y2": 2.03,
+      "y10": 2.58,
+      "spread": 55,
+      "spreadPos": 55,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-02",
+      "y2": 2.18,
+      "y10": 2.86,
+      "spread": 68,
+      "spreadPos": 68,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-03",
+      "y2": 2.28,
+      "y10": 2.84,
+      "spread": 56,
+      "spreadPos": 56,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-04",
+      "y2": 2.38,
+      "y10": 2.87,
+      "spread": 49,
+      "spreadPos": 49,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-05",
+      "y2": 2.51,
+      "y10": 2.98,
+      "spread": 47,
+      "spreadPos": 47,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-06",
+      "y2": 2.53,
+      "y10": 2.91,
+      "spread": 38,
+      "spreadPos": 38,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-07",
+      "y2": 2.61,
+      "y10": 2.89,
+      "spread": 28,
+      "spreadPos": 28,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-08",
+      "y2": 2.64,
+      "y10": 2.89,
+      "spread": 25,
+      "spreadPos": 25,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-09",
+      "y2": 2.77,
+      "y10": 3.0,
+      "spread": 23,
+      "spreadPos": 23,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-10",
+      "y2": 2.86,
+      "y10": 3.15,
+      "spread": 29,
+      "spreadPos": 29,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-11",
+      "y2": 2.86,
+      "y10": 3.12,
+      "spread": 26,
+      "spreadPos": 26,
+      "spreadNeg": null
+    },
+    {
+      "month": "2018-12",
+      "y2": 2.68,
+      "y10": 2.83,
+      "spread": 15,
+      "spreadPos": 15,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-01",
+      "y2": 2.54,
+      "y10": 2.71,
+      "spread": 17,
+      "spreadPos": 17,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-02",
+      "y2": 2.5,
+      "y10": 2.68,
+      "spread": 18,
+      "spreadPos": 18,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-03",
+      "y2": 2.41,
+      "y10": 2.57,
+      "spread": 16,
+      "spreadPos": 16,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-04",
+      "y2": 2.34,
+      "y10": 2.53,
+      "spread": 19,
+      "spreadPos": 19,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-05",
+      "y2": 2.21,
+      "y10": 2.4,
+      "spread": 19,
+      "spreadPos": 19,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-06",
+      "y2": 1.81,
+      "y10": 2.07,
+      "spread": 26,
+      "spreadPos": 26,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-07",
+      "y2": 1.84,
+      "y10": 2.06,
+      "spread": 22,
+      "spreadPos": 22,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-08",
+      "y2": 1.57,
+      "y10": 1.63,
+      "spread": 6,
+      "spreadPos": 6,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-09",
+      "y2": 1.65,
+      "y10": 1.7,
+      "spread": 5,
+      "spreadPos": 5,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-10",
+      "y2": 1.55,
+      "y10": 1.71,
+      "spread": 16,
+      "spreadPos": 16,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-11",
+      "y2": 1.61,
+      "y10": 1.81,
+      "spread": 20,
+      "spreadPos": 20,
+      "spreadNeg": null
+    },
+    {
+      "month": "2019-12",
+      "y2": 1.61,
+      "y10": 1.86,
+      "spread": 25,
+      "spreadPos": 25,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-01",
+      "y2": 1.52,
+      "y10": 1.76,
+      "spread": 24,
+      "spreadPos": 24,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-02",
+      "y2": 1.33,
+      "y10": 1.5,
+      "spread": 17,
+      "spreadPos": 17,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-03",
+      "y2": 0.45,
+      "y10": 0.87,
+      "spread": 42,
+      "spreadPos": 42,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-04",
+      "y2": 0.22,
+      "y10": 0.66,
+      "spread": 44,
+      "spreadPos": 44,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-05",
+      "y2": 0.17,
+      "y10": 0.67,
+      "spread": 50,
+      "spreadPos": 50,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-06",
+      "y2": 0.19,
+      "y10": 0.73,
+      "spread": 54,
+      "spreadPos": 54,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-07",
+      "y2": 0.15,
+      "y10": 0.62,
+      "spread": 47,
+      "spreadPos": 47,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-08",
+      "y2": 0.14,
+      "y10": 0.65,
+      "spread": 51,
+      "spreadPos": 51,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-09",
+      "y2": 0.13,
+      "y10": 0.68,
+      "spread": 55,
+      "spreadPos": 55,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-10",
+      "y2": 0.15,
+      "y10": 0.79,
+      "spread": 64,
+      "spreadPos": 64,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-11",
+      "y2": 0.17,
+      "y10": 0.87,
+      "spread": 70,
+      "spreadPos": 70,
+      "spreadNeg": null
+    },
+    {
+      "month": "2020-12",
+      "y2": 0.14,
+      "y10": 0.93,
+      "spread": 79,
+      "spreadPos": 79,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-01",
+      "y2": 0.13,
+      "y10": 1.08,
+      "spread": 95,
+      "spreadPos": 95,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-02",
+      "y2": 0.12,
+      "y10": 1.26,
+      "spread": 114,
+      "spreadPos": 114,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-03",
+      "y2": 0.15,
+      "y10": 1.61,
+      "spread": 146,
+      "spreadPos": 146,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-04",
+      "y2": 0.16,
+      "y10": 1.64,
+      "spread": 148,
+      "spreadPos": 148,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-05",
+      "y2": 0.15,
+      "y10": 1.62,
+      "spread": 147,
+      "spreadPos": 147,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-06",
+      "y2": 0.2,
+      "y10": 1.52,
+      "spread": 132,
+      "spreadPos": 132,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-07",
+      "y2": 0.22,
+      "y10": 1.32,
+      "spread": 110,
+      "spreadPos": 110,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-08",
+      "y2": 0.22,
+      "y10": 1.28,
+      "spread": 106,
+      "spreadPos": 106,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-09",
+      "y2": 0.24,
+      "y10": 1.37,
+      "spread": 113,
+      "spreadPos": 113,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-10",
+      "y2": 0.39,
+      "y10": 1.58,
+      "spread": 119,
+      "spreadPos": 119,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-11",
+      "y2": 0.51,
+      "y10": 1.56,
+      "spread": 105,
+      "spreadPos": 105,
+      "spreadNeg": null
+    },
+    {
+      "month": "2021-12",
+      "y2": 0.68,
+      "y10": 1.46,
+      "spread": 78,
+      "spreadPos": 78,
+      "spreadNeg": null
+    },
+    {
+      "month": "2022-01",
+      "y2": 0.98,
+      "y10": 1.76,
+      "spread": 78,
+      "spreadPos": 78,
+      "spreadNeg": null
+    },
+    {
+      "month": "2022-02",
+      "y2": 1.44,
+      "y10": 1.93,
+      "spread": 49,
+      "spreadPos": 49,
+      "spreadNeg": null
+    },
+    {
+      "month": "2022-03",
+      "y2": 1.91,
+      "y10": 2.13,
+      "spread": 22,
+      "spreadPos": 22,
+      "spreadNeg": null
+    },
+    {
+      "month": "2022-04",
+      "y2": 2.54,
+      "y10": 2.75,
+      "spread": 21,
+      "spreadPos": 21,
+      "spreadNeg": null
+    },
+    {
+      "month": "2022-05",
+      "y2": 2.62,
+      "y10": 2.9,
+      "spread": 28,
+      "spreadPos": 28,
+      "spreadNeg": null
+    },
+    {
+      "month": "2022-06",
+      "y2": 3.0,
+      "y10": 3.14,
+      "spread": 14,
+      "spreadPos": 14,
+      "spreadNeg": null
+    },
+    {
+      "month": "2022-07",
+      "y2": 3.04,
+      "y10": 2.9,
+      "spread": -14,
+      "spreadPos": null,
+      "spreadNeg": -14
+    },
+    {
+      "month": "2022-08",
+      "y2": 3.25,
+      "y10": 2.9,
+      "spread": -35,
+      "spreadPos": null,
+      "spreadNeg": -35
+    },
+    {
+      "month": "2022-09",
+      "y2": 3.86,
+      "y10": 3.52,
+      "spread": -34,
+      "spreadPos": null,
+      "spreadNeg": -34
+    },
+    {
+      "month": "2022-10",
+      "y2": 4.38,
+      "y10": 3.98,
+      "spread": -40,
+      "spreadPos": null,
+      "spreadNeg": -40
+    },
+    {
+      "month": "2022-11",
+      "y2": 4.5,
+      "y10": 3.89,
+      "spread": -61,
+      "spreadPos": null,
+      "spreadNeg": -61
+    },
+    {
+      "month": "2022-12",
+      "y2": 4.29,
+      "y10": 3.62,
+      "spread": -67,
+      "spreadPos": null,
+      "spreadNeg": -67
+    },
+    {
+      "month": "2023-01",
+      "y2": 4.21,
+      "y10": 3.53,
+      "spread": -68,
+      "spreadPos": null,
+      "spreadNeg": -68
+    },
+    {
+      "month": "2023-02",
+      "y2": 4.53,
+      "y10": 3.75,
+      "spread": -78,
+      "spreadPos": null,
+      "spreadNeg": -78
+    },
+    {
+      "month": "2023-03",
+      "y2": 4.3,
+      "y10": 3.66,
+      "spread": -64,
+      "spreadPos": null,
+      "spreadNeg": -64
+    },
+    {
+      "month": "2023-04",
+      "y2": 4.02,
+      "y10": 3.46,
+      "spread": -56,
+      "spreadPos": null,
+      "spreadNeg": -56
+    },
+    {
+      "month": "2023-05",
+      "y2": 4.13,
+      "y10": 3.57,
+      "spread": -56,
+      "spreadPos": null,
+      "spreadNeg": -56
+    },
+    {
+      "month": "2023-06",
+      "y2": 4.64,
+      "y10": 3.75,
+      "spread": -89,
+      "spreadPos": null,
+      "spreadNeg": -89
+    },
+    {
+      "month": "2023-07",
+      "y2": 4.83,
+      "y10": 3.9,
+      "spread": -93,
+      "spreadPos": null,
+      "spreadNeg": -93
+    },
+    {
+      "month": "2023-08",
+      "y2": 4.9,
+      "y10": 4.17,
+      "spread": -73,
+      "spreadPos": null,
+      "spreadNeg": -73
+    },
+    {
+      "month": "2023-09",
+      "y2": 5.02,
+      "y10": 4.38,
+      "spread": -64,
+      "spreadPos": null,
+      "spreadNeg": -64
+    },
+    {
+      "month": "2023-10",
+      "y2": 5.07,
+      "y10": 4.8,
+      "spread": -27,
+      "spreadPos": null,
+      "spreadNeg": -27
+    },
+    {
+      "month": "2023-11",
+      "y2": 4.88,
+      "y10": 4.5,
+      "spread": -38,
+      "spreadPos": null,
+      "spreadNeg": -38
+    },
+    {
+      "month": "2023-12",
+      "y2": 4.46,
+      "y10": 4.02,
+      "spread": -44,
+      "spreadPos": null,
+      "spreadNeg": -44
+    },
+    {
+      "month": "2024-01",
+      "y2": 4.32,
+      "y10": 4.06,
+      "spread": -26,
+      "spreadPos": null,
+      "spreadNeg": -26
+    },
+    {
+      "month": "2024-02",
+      "y2": 4.54,
+      "y10": 4.21,
+      "spread": -33,
+      "spreadPos": null,
+      "spreadNeg": -33
+    },
+    {
+      "month": "2024-03",
+      "y2": 4.59,
+      "y10": 4.21,
+      "spread": -38,
+      "spreadPos": null,
+      "spreadNeg": -38
+    },
+    {
+      "month": "2024-04",
+      "y2": 4.87,
+      "y10": 4.54,
+      "spread": -33,
+      "spreadPos": null,
+      "spreadNeg": -33
+    },
+    {
+      "month": "2024-05",
+      "y2": 4.86,
+      "y10": 4.48,
+      "spread": -38,
+      "spreadPos": null,
+      "spreadNeg": -38
+    },
+    {
+      "month": "2024-06",
+      "y2": 4.74,
+      "y10": 4.31,
+      "spread": -43,
+      "spreadPos": null,
+      "spreadNeg": -43
+    },
+    {
+      "month": "2024-07",
+      "y2": 4.5,
+      "y10": 4.25,
+      "spread": -25,
+      "spreadPos": null,
+      "spreadNeg": -25
+    },
+    {
+      "month": "2024-08",
+      "y2": 3.97,
+      "y10": 3.87,
+      "spread": -10,
+      "spreadPos": null,
+      "spreadNeg": -10
+    },
+    {
+      "month": "2024-09",
+      "y2": 3.62,
+      "y10": 3.72,
+      "spread": 10,
+      "spreadPos": 10,
+      "spreadNeg": null
+    },
+    {
+      "month": "2024-10",
+      "y2": 3.97,
+      "y10": 4.1,
+      "spread": 13,
+      "spreadPos": 13,
+      "spreadNeg": null
+    },
+    {
+      "month": "2024-11",
+      "y2": 4.26,
+      "y10": 4.36,
+      "spread": 10,
+      "spreadPos": 10,
+      "spreadNeg": null
+    },
+    {
+      "month": "2024-12",
+      "y2": 4.23,
+      "y10": 4.39,
+      "spread": 16,
+      "spreadPos": 16,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-01",
+      "y2": 4.27,
+      "y10": 4.63,
+      "spread": 36,
+      "spreadPos": 36,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-02",
+      "y2": 4.21,
+      "y10": 4.45,
+      "spread": 24,
+      "spreadPos": 24,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-03",
+      "y2": 3.97,
+      "y10": 4.28,
+      "spread": 31,
+      "spreadPos": 31,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-04",
+      "y2": 3.78,
+      "y10": 4.28,
+      "spread": 50,
+      "spreadPos": 50,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-05",
+      "y2": 3.92,
+      "y10": 4.42,
+      "spread": 50,
+      "spreadPos": 50,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-06",
+      "y2": 3.89,
+      "y10": 4.38,
+      "spread": 49,
+      "spreadPos": 49,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-07",
+      "y2": 3.88,
+      "y10": 4.39,
+      "spread": 51,
+      "spreadPos": 51,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-08",
+      "y2": 3.7,
+      "y10": 4.26,
+      "spread": 56,
+      "spreadPos": 56,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-09",
+      "y2": 3.57,
+      "y10": 4.12,
+      "spread": 55,
+      "spreadPos": 55,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-10",
+      "y2": 3.52,
+      "y10": 4.06,
+      "spread": 54,
+      "spreadPos": 54,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-11",
+      "y2": 3.55,
+      "y10": 4.09,
+      "spread": 54,
+      "spreadPos": 54,
+      "spreadNeg": null
+    },
+    {
+      "month": "2025-12",
+      "y2": 3.5,
+      "y10": 4.14,
+      "spread": 64,
+      "spreadPos": 64,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-01",
+      "y2": 3.54,
+      "y10": 4.21,
+      "spread": 67,
+      "spreadPos": 67,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-02",
+      "y2": 3.47,
+      "y10": 4.13,
+      "spread": 66,
+      "spreadPos": 66,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-03",
+      "y2": 3.71,
+      "y10": 4.25,
+      "spread": 54,
+      "spreadPos": 54,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-04",
+      "y2": 3.8,
+      "y10": 4.32,
+      "spread": 52,
+      "spreadPos": 52,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-05",
+      "y2": 4.0,
+      "y10": 4.48,
+      "spread": 48,
+      "spreadPos": 48,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-06",
+      "y2": 4.11,
+      "y10": 4.47,
+      "spread": 36,
+      "spreadPos": 36,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-07",
+      "y2": 4.22,
+      "y10": 4.6,
+      "spread": 38,
+      "spreadPos": 38,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-08",
+      "y2": 4.22,
+      "y10": 4.68,
+      "spread": 46,
+      "spreadPos": 46,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-09",
+      "y2": 4.65,
+      "y10": 4.99,
+      "spread": 34,
+      "spreadPos": 34,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-10",
+      "y2": 4.74,
+      "y10": 5.13,
+      "spread": 39,
+      "spreadPos": 39,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-11",
+      "y2": 4.68,
+      "y10": 4.97,
+      "spread": 29,
+      "spreadPos": 29,
+      "spreadNeg": null
+    },
+    {
+      "month": "2026-12",
+      "y2": 4.82,
+      "y10": 5.01,
+      "spread": 19,
+      "spreadPos": 19,
+      "spreadNeg": null
+    }
+  ]
+}

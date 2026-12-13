@@ -11,6 +11,9 @@ import { USMarketFocusWidget } from "@/components/us-market-focus-widget"
 import { HeroBackground } from "@/components/hero-background"
 import { WorldHeatmap } from "@/components/world-heatmap"
 import { MacroSnapshot } from "@/components/macro-snapshot"
+import { TreasuryYieldChart } from "@/components/treasury-yield-chart"
+import { CollapsibleSection } from "@/components/collapsible-section"
+import { getTreasuryYields } from "@/lib/treasury-yields"
 import { getPublishedPosts } from "@/lib/posts"
 import { getMacroJson } from "@/lib/macro-data-server"
 import { buildEconomicCalendar, getCalendarSummary } from "@/lib/economic-calendar"
@@ -27,6 +30,8 @@ export default async function HomePage() {
   const calendarSummary = getCalendarSummary(calendarEvents, now)
   const usMarketEvents = buildUSMarketEvents(now)
   const usMarketSummary = getUSMarketSummary(usMarketEvents, now)
+  const treasury = await getTreasuryYields()
+  const treasuryLast = treasury?.series[treasury.series.length - 1]
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -103,6 +108,29 @@ export default async function HomePage() {
               <USMarketFocusWidget events={usMarketEvents} summary={usMarketSummary} />
               <WorldHeatmap />
             </div>
+          </div>
+
+          {/* ===== 美债利率与利差：全宽图表，默认收起保持首屏紧凑 ===== */}
+          <div className="mt-5">
+            <CollapsibleSection
+              title="美债利率与利差"
+              summary={
+                treasuryLast ? (
+                  <>
+                    2Y {treasuryLast.y2}% · 10Y {treasuryLast.y10}% · 10Y−2Y{' '}
+                    <span className={treasuryLast.spread < 0 ? 'text-red-500' : 'text-violet-500'}>
+                      {treasuryLast.spread > 0 ? '+' : ''}{treasuryLast.spread}bp
+                      {treasuryLast.spread < 0 ? '（倒挂）' : ''}
+                    </span>
+                    {' · 近 10 年'}
+                  </>
+                ) : (
+                  '2Y / 10Y 收益率走势'
+                )
+              }
+            >
+              <TreasuryYieldChart data={treasury} />
+            </CollapsibleSection>
           </div>
         </div>
       </main>
