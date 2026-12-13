@@ -107,30 +107,26 @@ export default async function HomePage() {
               <EconomicCalendarWidget events={calendarEvents} summary={calendarSummary} />
               <USMarketFocusWidget events={usMarketEvents} summary={usMarketSummary} />
               <WorldHeatmap />
+              {/* 美债利率与利差：紧跟全球热力图，默认收起保持首屏紧凑 */}
+              <CollapsibleSection
+                title="美债利率与利差"
+                summary={
+                  treasuryLast ? (
+                    <>
+                      2Y {treasuryLast.y2}% · 10Y {treasuryLast.y10}% · 利差{' '}
+                      <span className={treasuryLast.spread < 0 ? 'text-red-500' : 'text-violet-500'}>
+                        {treasuryLast.spread > 0 ? '+' : ''}{treasuryLast.spread}bp
+                        {treasuryLast.spread < 0 ? '（倒挂）' : ''}
+                      </span>
+                    </>
+                  ) : (
+                    '2Y / 10Y 收益率走势'
+                  )
+                }
+              >
+                <TreasuryYieldChart data={treasury} />
+              </CollapsibleSection>
             </div>
-          </div>
-
-          {/* ===== 美债利率与利差：全宽图表，默认收起保持首屏紧凑 ===== */}
-          <div className="mt-5">
-            <CollapsibleSection
-              title="美债利率与利差"
-              summary={
-                treasuryLast ? (
-                  <>
-                    2Y {treasuryLast.y2}% · 10Y {treasuryLast.y10}% · 10Y−2Y{' '}
-                    <span className={treasuryLast.spread < 0 ? 'text-red-500' : 'text-violet-500'}>
-                      {treasuryLast.spread > 0 ? '+' : ''}{treasuryLast.spread}bp
-                      {treasuryLast.spread < 0 ? '（倒挂）' : ''}
-                    </span>
-                    {' · 近 10 年'}
-                  </>
-                ) : (
-                  '2Y / 10Y 收益率走势'
-                )
-              }
-            >
-              <TreasuryYieldChart data={treasury} />
-            </CollapsibleSection>
           </div>
         </div>
       </main>

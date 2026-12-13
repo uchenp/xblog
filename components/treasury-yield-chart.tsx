@@ -34,13 +34,15 @@ function ChartTooltip({
   label?: string
 }) {
   if (!active || !payload?.length) return null
+  // 去掉桥接点的 ~0 后缀，避免 Tooltip 显示内部标记
+  const cleanLabel = label?.replace(/~0$/, '')
   const get = (key: string) => payload.find((p) => p.dataKey === key)?.value
   const y2 = get('y2')
   const y10 = get('y10')
   const spread = get('spread')
   return (
     <div className="rounded-lg border border-border/60 bg-popover/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
-      <div className="mb-1.5 font-semibold text-foreground">{label}</div>
+      <div className="mb-1.5 font-semibold text-foreground">{cleanLabel}</div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-6">
           <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -92,6 +94,24 @@ export function TreasuryYieldChart({ data }: { data: TreasuryYieldsData | null }
     .filter((p, i) => p.month.slice(5) === '01' || i === 0)
     .map((p) => p.month)
 
+  // 利差在 0bp 处由正转负（或反向）时，两条分色线会断开。
+  // 在符号翻转处插入 spread=0 的桥接点，让紫线与暗红线在零轴上衔接。
+  const chartData: TreasuryPoint[] = []
+  for (let i = 0; i < series.length; i++) {
+    const cur = series[i]
+    chartData.push(cur)
+    const next = series[i + 1]
+    if (next && (cur.spread >= 0) !== (next.spread >= 0)) {
+      chartData.push({
+        ...cur,
+        month: `${next.month}~0`, // 唯一值，保证成为独立刻度；Tooltip 中会去掉后缀
+        spread: 0,
+        spreadPos: 0,
+        spreadNeg: 0,
+      })
+    }
+  }
+
   return (
     <div className="space-y-3">
       {/* 顶部图例 + 最新读数 */}
@@ -127,7 +147,7 @@ export function TreasuryYieldChart({ data }: { data: TreasuryYieldsData | null }
       {/* 图表主体 */}
       <div className="h-[320px] w-full sm:h-[360px]">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={series} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
+          <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
             <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.5} vertical={false} />
             <XAxis
               dataKey="month"
