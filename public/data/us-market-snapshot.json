@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "source": "Yahoo Finance（行情）· FRED FEDFUNDS（利率）",
+    "updatedAt": "2026-12-13"
+  },
+  "items": [
+    {
+      "key": "sp500",
+      "name": "标普500",
+      "nameEn": "S&P 500",
+      "symbol": "^GSPC",
+      "unit": "",
+      "category": "us",
+      "value": 7066.17,
+      "previous": 7297.07,
+      "change": -230.9,
+      "changePct": -3.16
+    },
+    {
+      "key": "nasdaq",
+      "name": "纳斯达克",
+      "nameEn": "NASDAQ",
+      "symbol": "^IXIC",
+      "unit": "",
+      "category": "us",
+      "value": 23587.96,
+      "previous": 24186.78,
+      "change": -598.82,
+      "changePct": -2.48
+    },
+    {
+      "key": "dow",
+      "name": "道琼斯",
+      "nameEn": "Dow Jones",
+      "symbol": "^DJI",
+      "unit": "",
+      "category": "us",
+      "value": 48993.88,
+      "previous": 50760.79,
+      "change": -1766.91,
+      "changePct": -3.48
+    },
+    {
+      "key": "vix",
+      "name": "VIX 恐慌指数",
+      "nameEn": "CBOE VIX",
+      "symbol": "^VIX",
+      "unit": "",
+      "category": "vix",
+      "value": 23.25,
+      "previous": 23.26,
+      "change": -0.01,
+      "changePct": -0.04
+    },
+    {
+      "key": "dxy",
+      "name": "美元指数",
+      "nameEn": "US Dollar Index",
+      "symbol": "DX-Y.NYB",
+      "unit": "",
+      "category": "fx",
+      "value": 105.49,
+      "previous": 104.74,
+      "change": 0.75,
+      "changePct": 0.72
+    },
+    {
+      "key": "fedfunds",
+      "name": "联邦基金利率",
+      "nameEn": "Fed Funds Rate",
+      "symbol": "FEDFUNDS",
+      "unit": "%",
+      "category": "rate",
+      "value": 3.88,
+      "previous": 3.88,
+      "change": 0,
+      "changePct": null,
+      "changeUnit": "bp",
+      "period": "2026-11"
+    }
+  ]
+}

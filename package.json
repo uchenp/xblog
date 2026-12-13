@@ -12,6 +12,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "fetch:macro": "mkdir -p public/data && python3 scripts/fetch-macro-data.py > public/data/macro.json",
+    "fetch:us-market": "python3 scripts/fetch-us-market-snapshot.py",
     "report:weekly": "python3 scripts/generate-weekly-report.py",
     "report:publish": "python3 scripts/generate-weekly-report.py --publish",
     "post:new": "cp content/posts/_template.md content/posts/$(date +%Y-%m-%d)-draft.md && echo 'Created: content/posts/$(date +%Y-%m-%d)-draft.md'",

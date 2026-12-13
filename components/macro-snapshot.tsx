@@ -3,75 +3,68 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { TrendingUp, TrendingDown, Minus, ChevronLeft, ChevronRight } from 'lucide-react'
 import { macroIndicators, getCategoryColor, type MacroJsonData } from '@/lib/macro-data'
+import type { USMarketItem, USMarketSnapshotData } from '@/lib/us-market-snapshot'
 
 type ApiResponse = MacroJsonData
 
 const AUTO_PLAY_INTERVAL = 5000
 
-export function MacroSnapshot({ initialData = null }: { initialData?: MacroJsonData | null }) {
-  const apiData = initialData
+interface SnapshotPage {
+  kind: 'cn' | 'us'
+  label: string
+  items: any[]
+}
+
+interface MacroSnapshotProps {
+  cnData?: MacroJsonData | null
+  usData?: USMarketSnapshotData | null
+}
+
+export function MacroSnapshot({ cnData = null, usData = null }: MacroSnapshotProps) {
   const [currentPage, setCurrentPage] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [exitDir, setExitDir] = useState<'left' | 'right' | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  // 合并 API 数据和静态数据，每页 4 个指标
-  const buildPages = useCallback(() => {
-    const d = apiData
-    const ITEMS_PER_PAGE = 4
-
-    const indicatorMap: Array<{ key: keyof ApiResponse; id: string; name: string; unit: string; category: string }> = [
+  const buildPages = useCallback((): SnapshotPage[] => {
+    // 第 1 页：中国宏观核心指标
+    const cnKeys: Array<{ key: keyof ApiResponse; id: string; name: string; unit: string; category: string }> = [
       { key: 'gdp', id: 'gdp', name: 'GDP 增速', unit: '%', category: 'growth' },
-      { key: 'pmi', id: 'pmi', name: '制造业 PMI', unit: '', category: 'growth' },
       { key: 'cpi', id: 'cpi', name: 'CPI', unit: '%', category: 'inflation' },
-      { key: 'ppi', id: 'ppi', name: 'PPI', unit: '%', category: 'inflation' },
+      { key: 'pmi', id: 'pmi', name: '制造业 PMI', unit: '', category: 'growth' },
       { key: 'm2', id: 'm2', name: 'M2 增速', unit: '%', category: 'finance' },
-      { key: 'exports', id: 'exports', name: '出口增速', unit: '%', category: 'trade' },
-      { key: 'imports', id: 'imports', name: '进口增速', unit: '%', category: 'trade' },
-      { key: 'social_financing', id: 'social_financing', name: '社融增量', unit: '万亿', category: 'finance' },
-      { key: 'fixed_asset', id: 'fixed_asset', name: '固定资产投资', unit: '%', category: 'growth' },
-      { key: 'lpr', id: 'lpr', name: 'LPR (1年)', unit: '%', category: 'finance' },
     ]
 
-    const allItems: any[] = []
-
-    // 先收集所有 API 可用指标
-    for (const item of indicatorMap) {
-      if (d?.[item.key]) {
-        allItems.push({
+    const cnItems: any[] = []
+    for (const item of cnKeys) {
+      if (cnData?.[item.key]) {
+        const d = cnData[item.key]!
+        cnItems.push({
           id: item.id,
           name: item.name,
-          latestValue: d[item.key]!.latestValue,
-          previousValue: d[item.key]!.previousValue,
+          latestValue: d.latestValue,
+          previousValue: d.previousValue,
           unit: item.unit,
-          period: d[item.key]!.period,
-          yoy: d[item.key]!.yoy,
-          trend: d[item.key]!.trend,
-          category: item.category as any,
+          period: d.period,
+          yoy: d.yoy,
+          trend: d.trend,
+          category: item.category,
         })
+      } else {
+        const staticItem = macroIndicators.find((m) => m.id === item.id)
+        if (staticItem) cnItems.push(staticItem)
       }
     }
 
-    // API 不足时用静态数据补齐
-    if (allItems.length < 4) {
-      const fallbackIds = ['gdp', 'pmi', 'cpi', 'm2']
-      for (const sid of fallbackIds) {
-        if (!allItems.find((i) => i.id === sid)) {
-          const staticItem = macroIndicators.find((m) => m.id === sid)
-          if (staticItem) allItems.push(staticItem)
-        }
-      }
-    }
+    // 第 2 页：美国市场指标
+    const usItems: USMarketItem[] = usData?.items ?? []
 
-    // 按每页 4 个切分
-    const pages: any[][] = []
-    for (let i = 0; i < allItems.length; i += ITEMS_PER_PAGE) {
-      pages.push(allItems.slice(i, i + ITEMS_PER_PAGE))
-    }
-
-    return pages
-  }, [apiData])
+    return [
+      { kind: 'cn' as const, label: '中国宏观', items: cnItems },
+      { kind: 'us' as const, label: '美国市场', items: usItems },
+    ]
+  }, [cnData, usData])
 
   const pages = buildPages()
 
@@ -127,7 +120,10 @@ export function MacroSnapshot({ initialData = null }: { initialData?: MacroJsonD
     }
   }, [isPaused, resetAutoPlay])
 
-  const indicators = pages[currentPage] || []
+  const current = pages[currentPage] ?? pages[0]
+  const nextIndex = exitDir === 'left'
+    ? (currentPage + 1) % pages.length
+    : (currentPage - 1 + pages.length) % pages.length
 
   const getSlideStyle = () => {
     if (!exitDir) return { opacity: 1, transform: 'translateX(0)' }
@@ -147,21 +143,14 @@ export function MacroSnapshot({ initialData = null }: { initialData?: MacroJsonD
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
+      {/* 两页行数一致（移动端各 2 行 / 桌面各 1 行），切换时 Hero 高度不变 */}
       <div className="relative" style={{ minHeight: '120px' }}>
         {exitDir && (
           <div
             className="absolute inset-0 transition-all duration-350 ease-out"
             style={getEnterStyle()}
           >
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              {pages[
-                exitDir === 'left'
-                  ? (currentPage + 1) % pages.length
-                  : (currentPage - 1 + pages.length) % pages.length
-              ].map((indicator: any) => (
-                <IndicatorCard key={indicator.id} indicator={indicator} />
-              ))}
-            </div>
+            <PageCards page={pages[nextIndex]} />
           </div>
         )}
 
@@ -169,11 +158,7 @@ export function MacroSnapshot({ initialData = null }: { initialData?: MacroJsonD
           className="transition-all duration-350 ease-out"
           style={getSlideStyle()}
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            {indicators.map((indicator: any) => (
-              <IndicatorCard key={indicator.id} indicator={indicator} />
-            ))}
-          </div>
+          <PageCards page={current} />
         </div>
       </div>
 
@@ -187,19 +172,24 @@ export function MacroSnapshot({ initialData = null }: { initialData?: MacroJsonD
           <ChevronLeft className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-1.5">
-          {pages.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => handleGoTo(i)}
-              className={`h-1.5 rounded-full transition-all ${
-                i === currentPage
-                  ? 'w-6 bg-primary'
-                  : 'w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50'
-              }`}
-              aria-label={`第 ${i + 1} 页`}
-            />
-          ))}
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-medium text-foreground/80 whitespace-nowrap">
+            {current?.label}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {pages.map((p, i) => (
+              <button
+                key={p.kind}
+                onClick={() => handleGoTo(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === currentPage
+                    ? 'w-6 bg-primary'
+                    : 'w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50'
+                }`}
+                aria-label={`第 ${i + 1} 页：${p.label}`}
+              />
+            ))}
+          </div>
         </div>
 
         <button
@@ -214,44 +204,100 @@ export function MacroSnapshot({ initialData = null }: { initialData?: MacroJsonD
   )
 }
 
-function IndicatorCard({ indicator }: { indicator: any }) {
+function PageCards({ page }: { page: SnapshotPage }) {
+  // 两页统一行数：移动端 grid-cols-2/3 均排成 2 行，桌面 sm 断点均排成 1 行，
+  // 保证切换页时容器高度不变。
+  const gridCls = page.kind === 'us'
+    ? 'grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5'
+    : 'grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4'
   return (
-    <div className="rounded-lg border border-border/50 bg-background/60 backdrop-blur-sm p-3 sm:p-4">
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-xs text-muted-foreground">{indicator.name}</span>
-        {indicator.trend === 'up' ? (
-          <TrendingUp className="h-3 w-3 text-emerald-500" />
-        ) : indicator.trend === 'down' ? (
-          <TrendingDown className="h-3 w-3 text-red-500" />
+    <div className={`grid ${gridCls}`}>
+      {page.items.map((item, i) =>
+        page.kind === 'us' ? (
+          <USCard key={item.key ?? i} item={item} />
         ) : (
-          <Minus className="h-3 w-3 text-muted-foreground" />
+          <CnCard key={item.id ?? i} indicator={item} />
+        )
+      )}
+    </div>
+  )
+}
+
+function CnCard({ indicator }: { indicator: any }) {
+  return (
+    <div className="rounded-lg border border-border/50 bg-background/60 backdrop-blur-sm p-2 sm:p-2.5">
+      <div className="flex items-center justify-between mb-1 gap-1">
+        <span className="text-[11px] sm:text-xs text-muted-foreground truncate">{indicator.name}</span>
+        {indicator.trend === 'up' ? (
+          <TrendingUp className="h-3 w-3 text-emerald-500 shrink-0" />
+        ) : indicator.trend === 'down' ? (
+          <TrendingDown className="h-3 w-3 text-red-500 shrink-0" />
+        ) : (
+          <Minus className="h-3 w-3 text-muted-foreground shrink-0" />
         )}
       </div>
-      <div className="flex items-baseline gap-1">
-        <span className="text-xl font-semibold tracking-tight">
-          {indicator.latestValue}
-          {indicator.unit}
+      <div className="flex items-baseline gap-0.5">
+        <span className="text-sm sm:text-base font-semibold tracking-tight truncate">
+          {indicator.latestValue}{indicator.unit}
         </span>
         {indicator.yoy !== null && indicator.yoy !== undefined && (
-          <span
-            className={`text-xs font-medium ${
-              indicator.yoy >= 0 ? 'text-emerald-500' : 'text-red-500'
-            }`}
-          >
-            {indicator.yoy >= 0 ? '+' : ''}
-            {indicator.yoy}
+          <span className={`text-[11px] sm:text-xs font-medium shrink-0 ${indicator.yoy >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+            {indicator.yoy >= 0 ? '+' : ''}{indicator.yoy}
           </span>
         )}
       </div>
-      <div className="mt-1 flex items-center gap-1.5">
-        <span
-          className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium ${getCategoryColor(indicator.category)}`}
-        >
+      <div className="mt-1 flex items-center gap-1.5 min-w-0">
+        <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium shrink-0 ${getCategoryColor(indicator.category)}`}>
           {getCategoryLabel(indicator.category)}
         </span>
-        <span className="text-[10px] text-muted-foreground">
-          {indicator.period}
+        <span className="text-[10px] text-muted-foreground truncate">{indicator.period}</span>
+      </div>
+    </div>
+  )
+}
+
+function formatValue(v: number, key?: string): string {
+  // 股指数值较大，在窄卡片里用整数显示；其余（VIX/美元指数/利率）保留两位小数
+  if (key === 'sp500' || key === 'nasdaq' || key === 'dow') {
+    return Math.round(v).toLocaleString('en-US')
+  }
+  return v.toFixed(2)
+}
+
+function USCard({ item }: { item: USMarketItem }) {
+  // 中国习惯：涨红跌绿
+  const delta = item.changePct ?? item.change ?? 0
+  const up = delta > 0
+  const down = delta < 0
+  const tone = up
+    ? 'text-red-500 dark:text-red-400'
+    : down
+      ? 'text-green-600 dark:text-green-400'
+      : 'text-muted-foreground'
+  const Icon = up ? TrendingUp : down ? TrendingDown : Minus
+
+  let changeText = ''
+  if (item.key === 'fedfunds') {
+    changeText = item.change ? `${item.change > 0 ? '+' : ''}${item.change}bp` : '持平'
+  } else if (item.changePct !== null) {
+    changeText = `${item.changePct > 0 ? '+' : ''}${item.changePct}%`
+  } else {
+    changeText = '—'
+  }
+
+  return (
+    <div className="rounded-lg border border-border/50 bg-background/60 backdrop-blur-sm p-2 sm:p-2.5">
+      <div className="flex items-center justify-between mb-1 gap-1">
+        <span className="text-[11px] sm:text-xs text-muted-foreground truncate" title={item.symbol}>{item.name}</span>
+        <Icon className={`h-3 w-3 shrink-0 ${tone}`} />
+      </div>
+      <div className="flex items-baseline gap-0.5">
+        <span className="text-sm sm:text-[15px] font-semibold tracking-tight tabular-nums whitespace-nowrap">
+          {formatValue(item.value, item.key)}{item.unit}
         </span>
+      </div>
+      <div className="mt-1 flex items-center min-w-0">
+        <span className={`text-[11px] sm:text-xs font-medium tabular-nums truncate ${tone}`}>{changeText}</span>
       </div>
     </div>
   )

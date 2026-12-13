@@ -14,6 +14,7 @@ import { MacroSnapshot } from "@/components/macro-snapshot"
 import { TreasuryYieldChart } from "@/components/treasury-yield-chart"
 import { CollapsibleSection } from "@/components/collapsible-section"
 import { getTreasuryYields } from "@/lib/treasury-yields"
+import { getUSMarketSnapshot } from "@/lib/us-market-snapshot"
 import { getPublishedPosts } from "@/lib/posts"
 import { getMacroJson } from "@/lib/macro-data-server"
 import { buildEconomicCalendar, getCalendarSummary } from "@/lib/economic-calendar"
@@ -24,6 +25,8 @@ export default async function HomePage() {
   const recentPosts = posts.slice(0, 6)
   // 服务端读取一次宏观数据，下发给各组件，避免客户端重复 fetch
   const macroData = await getMacroJson()
+  // 美股/美元快照用于 Hero 轮播第二页
+  const usMarketSnapshot = await getUSMarketSnapshot()
   // 服务端按当前日期推算未来日程，保证 SSR 与客户端渲染一致
   const now = new Date()
   const calendarEvents = buildEconomicCalendar(now)
@@ -66,9 +69,9 @@ export default async function HomePage() {
                   </Link>
                 </div>
               </div>
-              {/* 核心指标快照 */}
+              {/* 核心指标快照：中国宏观 / 美国市场 两页轮播 */}
               <div className="w-full lg:w-[52%]">
-                <MacroSnapshot initialData={macroData} />
+                <MacroSnapshot cnData={macroData} usData={usMarketSnapshot} />
               </div>
             </div>
           </section>
