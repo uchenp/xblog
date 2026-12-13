@@ -73,6 +73,11 @@ export default async function HomePage() {
             </div>
           </section>
 
+          {/* ===== 名人名句：置于两栏之上 ===== */}
+          <div className="mb-5">
+            <DailyQuote compact />
+          </div>
+
           {/* ===== 仪表盘两栏 ===== */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* 左栏：文章 + 名言 + 标签 */}
@@ -95,8 +100,6 @@ export default async function HomePage() {
                   <CompactPostList posts={recentPosts} />
                 </div>
               </section>
-
-              <DailyQuote compact />
 
               <TagCloud compact />
             </div>
