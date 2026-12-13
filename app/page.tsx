@@ -113,6 +113,7 @@ export default async function HomePage() {
               {/* 美债利率与利差：紧跟全球热力图，默认收起保持首屏紧凑 */}
               <CollapsibleSection
                 title="美债利率与利差"
+                expandable
                 summary={
                   treasuryLast ? (
                     <>

@@ -58,7 +58,7 @@ export function WorldHeatmap() {
   const summary = `${countriesData.length} 个国家/地区 · ${activeConfig.label}`
 
   return (
-    <CollapsibleSection title="全球热力图" summary={summary}>
+    <CollapsibleSection title="全球热力图" summary={summary} expandable>
       {/* 指标切换 */}
       <div className="flex flex-wrap gap-2 mb-5">
         {indicators.map((ind) => (
