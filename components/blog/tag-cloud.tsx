@@ -2,43 +2,49 @@ import Link from 'next/link'
 import { Tag } from 'lucide-react'
 import { getAllTags } from '@/lib/posts'
 
-export async function TagCloud() {
+export async function TagCloud({ compact = false }: { compact?: boolean }) {
   const tags = await getAllTags()
-  
-  // 限制显示前 20 个标签
-  const displayTags = tags.slice(0, 20)
-  
+
+  // 紧凑模式少显示一些标签，节省垂直空间
+  const displayTags = tags.slice(0, compact ? 14 : 20)
+
+  const content = (
+    <div className={`rounded-xl border border-border/50 bg-card/30 ${compact ? "p-4" : "p-6"}`}>
+      <div className={`flex items-center justify-between border-b border-border/50 ${compact ? "pb-3 mb-3" : "pb-4 mb-5"}`}>
+        <div className="flex items-center gap-2">
+          <Tag className={`${compact ? "h-4 w-4" : "h-5 w-5"} text-primary`} />
+          <h2 className={`${compact ? "text-sm" : "text-lg"} font-semibold`}>热门标签</h2>
+        </div>
+        <span className="text-xs text-muted-foreground">
+          {tags.length} 个标签
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {displayTags.map((tag, index) => (
+          <Link
+            key={tag}
+            href={`/tags/${encodeURIComponent(tag)}`}
+            className={`
+              inline-flex items-center gap-1.5 rounded-lg font-medium transition-all
+              hover:scale-105
+              ${compact ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}
+              ${getTagColor(index)}
+            `}
+          >
+            {!compact && <Tag className="h-3.5 w-3.5" />}
+            {tag}
+          </Link>
+        ))}
+      </div>
+    </div>
+  )
+
+  if (compact) return content
+
   return (
     <section className="mx-auto max-w-5xl px-4 pb-10 sm:px-6 sm:pb-14">
-      <div className="rounded-xl border border-border/50 bg-card/30 p-6">
-        <div className="flex items-center justify-between border-b border-border/50 pb-4 mb-5">
-          <div className="flex items-center gap-2">
-            <Tag className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold">热门标签</h2>
-          </div>
-          <span className="text-xs text-muted-foreground">
-            {tags.length} 个标签
-          </span>
-        </div>
-        
-        <div className="flex flex-wrap gap-2">
-          {displayTags.map((tag, index) => (
-            <Link
-              key={tag}
-              href={`/tags/${encodeURIComponent(tag)}`}
-              className={`
-                inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg
-                text-sm font-medium transition-all
-                hover:scale-105
-                ${getTagColor(index)}
-              `}
-            >
-              <Tag className="h-3.5 w-3.5" />
-              {tag}
-            </Link>
-          ))}
-        </div>
-      </div>
+      {content}
     </section>
   )
 }

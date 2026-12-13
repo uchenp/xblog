@@ -29,8 +29,8 @@ export function CollapsibleSection({
         aria-controls={contentId}
       >
         <div className="flex items-center gap-3 min-w-0">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
-          <div className="text-sm text-muted-foreground truncate">{summary}</div>
+          <h3 className="text-base font-semibold text-foreground shrink-0 whitespace-nowrap">{title}</h3>
+          <div className="text-sm text-muted-foreground truncate min-w-0">{summary}</div>
         </div>
         <div className="flex items-center gap-2 shrink-0 ml-3">
           <span className="text-xs text-muted-foreground">
